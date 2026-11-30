@@ -9,7 +9,7 @@
     "spacing": 0,
     "modules-left": ["hyprland/workspaces", "custom/cava_mviz", "custom/mpris_title", "hyprland/window"],
     "modules-center": ["clock"],
-    "modules-right": ["pulseaudio", "network", "custom/cpu_graph", "custom/mem_graph", "disk", "temperature", "battery", "tray", "custom/power"],
+    "modules-right": ["pulseaudio", "network", "custom/cpu_graph", "custom/mem_graph", "disk", "temperature", "battery", "custom/mic", "tray", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{icon}",
@@ -134,6 +134,16 @@
     "custom/power": {
         "format": "  ",
         "on-click": "wlogout -b 5"
+    },
+
+    "custom/mic": {
+        "format": "{}",
+        "exec": "sh -c 'src=$(pactl get-default-source 2>/dev/null) || exit 0; if [ -n \"$src\" ] && pactl get-source-mute \"$src\" 2>/dev/null | grep -qi \"Mute: yes\"; then echo \"{\\\"text\\\": \\\" muted\\\", \\\"class\\\": \\\"muted\\\"}\"; else echo \"{\\\"text\\\": \\\" on\\\", \\\"class\\\": \\\"unmuted\\\"}\"; fi'",
+        "return-type": "json",
+        "interval": 2,
+        "on-click": "pactl set-source-mute $(pactl get-default-source) toggle",
+        "tooltip": true,
+        "tooltip-format": "Click to toggle mic"
     },
 
     "wlr/taskbar": {

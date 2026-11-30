@@ -24,6 +24,4 @@
   users.users.koki.openssh.authorizedKeys.keys = [
     # "ssh-ed25519 AAAA... koki@h4ck1ng-h0st"
   ];
-
-  networking.firewall.allowedTCPPorts = [ 22 ];
 }
