@@ -6,6 +6,7 @@ let
     nixpkgs
     nixpkgs-unstable
     home-manager
+    nix-on-droid
     sonora
     catppuccin
     claude-desktop
@@ -24,6 +25,17 @@ let
 
   overlays = [ (import ../overlays) ];
 
+  # Shared Home Manager wiring for the NixOS module and the Nix-on-Droid
+  # integration. Platform-specific settings (users/config, sharedModules)
+  # are added on top.
+  homeManagerCommon = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    # Move conflicting unmanaged files to *.backup instead of failing the
+    # whole switch.
+    backupFileExtension = "backup";
+  };
+
   mkUnstable =
     system:
     import nixpkgs-unstable {
@@ -31,12 +43,15 @@ let
       config.allowUnfree = true;
     };
 
-  mkPkgs =
-    system:
+  mkPkgsWithOverlays =
+    system: extraOverlays:
     import nixpkgs {
-      inherit system overlays;
+      inherit system;
+      overlays = overlays ++ extraOverlays;
       config = nixpkgsConfig;
     };
+
+  mkPkgs = system: mkPkgsWithOverlays system [ ];
 in
 {
   inherit mkPkgs;
@@ -69,12 +84,7 @@ in
         helium-browser.nixosModules.default
         home-manager.nixosModules.home-manager
         {
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            # Move conflicting unmanaged files to *.backup instead of
-            # failing the whole switch.
-            backupFileExtension = "backup";
+          home-manager = homeManagerCommon // {
             sharedModules = [
               sonora.homeManagerModules.default
               catppuccin.homeModules.catppuccin
@@ -112,6 +122,42 @@ in
         catppuccin.homeModules.catppuccin
         lazyvim.homeManagerModules.default
         (../home/${user}/default.nix)
+      ]
+      ++ extraModules;
+    };
+
+  # Nix-on-Droid is not NixOS: it has its own module system and a single
+  # Home Manager integration point. Keep it separate from mkSystem so the
+  # NixOS outputs never see nix-on-droid-only options.
+  mkNixOnDroid =
+    {
+      host,
+      home,
+      system ? "aarch64-linux",
+      extraModules ? [ ],
+      extraSpecialArgs ? { },
+    }:
+    let
+      unstable = mkUnstable system;
+      pkgs = mkPkgsWithOverlays system [ nix-on-droid.overlays.default ];
+    in
+    nix-on-droid.lib.nixOnDroidConfiguration {
+      inherit pkgs;
+      extraSpecialArgs = {
+        inherit inputs unstable;
+      }
+      // extraSpecialArgs;
+      modules = [
+        (../hosts/${host}/default.nix)
+        {
+          home-manager = homeManagerCommon // {
+            config = import (../home/${home}/mobile.nix);
+            extraSpecialArgs = {
+              inherit unstable;
+            }
+            // extraSpecialArgs;
+          };
+        }
       ]
       ++ extraModules;
     };

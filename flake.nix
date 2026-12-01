@@ -1,5 +1,5 @@
 {
-  description = "koki's NixOS configuration";
+  description = "koki's NixOS + Nix-on-Droid configuration";
 
   inputs = {
     # System tracks nixos-unstable (glibc >= 2.43). `nixpkgs-unstable`
@@ -8,6 +8,12 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nixpkgs-unstable.follows = "nixpkgs";
+
+    nix-on-droid = {
+      url = "github:PickleHik3/nix-on-droid/launcher-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager/master";
@@ -60,6 +66,22 @@
       pkgs = lib.mkPkgs system;
 
       shell = name: import ./devshells/${name}.nix { inherit pkgs; };
+
+      # nixpkgs-fmt is deprecated/archived; nixfmt is the official formatter.
+      # The wrapper defaults bare `nix fmt` to all git-tracked *.nix files
+      # (nixfmt >= 1.4 no longer accepts a bare invocation). Keep a separate
+      # instance for aarch64 so `nix fmt` also works on Nix-on-Droid.
+      mkFormatter =
+        formatterPkgs:
+        formatterPkgs.writeShellScriptBin "nixfmt" ''
+          if [ "$#" -eq 0 ]; then
+            # shellcheck disable=SC2207
+            files=( $(git ls-files '*.nix' 2>/dev/null) )
+            [ "''${#files[@]}" -eq 0 ] && files=( . )
+            set -- "''${files[@]}"
+          fi
+          exec ${formatterPkgs.nixfmt}/bin/nixfmt "$@"
+        '';
     in
     {
       nixosConfigurations = {
@@ -74,6 +96,16 @@
         koki = lib.mkHome {
           user = "koki";
           inherit system;
+        };
+      };
+
+      # Android host. Nix-on-Droid has its own module system and Home
+      # Manager integration; keep it out of nixosConfigurations.
+      nixOnDroidConfigurations = {
+        mobile = lib.mkNixOnDroid {
+          host = "mobile/redmagic10pro";
+          home = "koki";
+          system = "aarch64-linux";
         };
       };
 
@@ -92,17 +124,9 @@
         default = import ./overlays;
       };
 
-      # nixpkgs-fmt is deprecated/archived; nixfmt is the official formatter.
-      # The wrapper defaults bare `nix fmt` to all git-tracked *.nix files
-      # (nixfmt >= 1.4 no longer accepts a bare invocation).
-      formatter.${system} = pkgs.writeShellScriptBin "nixfmt" ''
-        if [ "$#" -eq 0 ]; then
-          # shellcheck disable=SC2207
-          files=( $(git ls-files '*.nix' 2>/dev/null) )
-          [ "''${#files[@]}" -eq 0 ] && files=( . )
-          set -- "''${files[@]}"
-        fi
-        exec ${pkgs.nixfmt}/bin/nixfmt "$@"
-      '';
+      formatter = {
+        x86_64-linux = mkFormatter pkgs;
+        aarch64-linux = mkFormatter (lib.mkPkgs "aarch64-linux");
+      };
     };
 }
