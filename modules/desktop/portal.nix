@@ -25,6 +25,7 @@
   # --ozone-platform-hint=auto plus --enable-wayland-ime for fcitx5.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
-  services.udisks2.enable = true;
+  # Disk handling lives with the file-manager stack
+  # (modules/desktop/file-manager.nix).
   services.flatpak.enable = true;
 }

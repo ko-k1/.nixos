@@ -22,6 +22,7 @@
     ./programs/kitty.nix
     ./programs/wezterm.nix
     ./programs/starship.nix
+    ./programs/yazi.nix
     ./programs/sonora.nix
     ./programs/swaylock.nix
     ./programs/gnupg.nix

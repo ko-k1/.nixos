@@ -15,6 +15,7 @@
     ../../modules/system/security.nix
     ../../modules/system/users.nix
     ../../modules/desktop/audio.nix
+    ../../modules/desktop/file-manager.nix
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/portal.nix
     ../../modules/desktop/ly.nix

@@ -36,8 +36,12 @@
     wezterm
     ghostty
 
-    # File explorer / archives / image viewer.
-    thunar
+    # File explorer / archives / image viewer. Dolphin is the default GUI
+    # file manager (MIME default, Hyprland SUPER+E, Yazi reveal) and is themed
+    # in theme.nix; Thunar (with plugins) and the GVfs/UDisks2/Tumbler services
+    # live in modules/desktop/file-manager.nix. The terminal file manager
+    # (Yazi) is in programs/yazi.nix.
+    kdePackages.dolphin
     file-roller
     kdePackages.ark
     loupe
@@ -141,8 +145,6 @@
     # Desktop usability.
     polkit_gnome
     networkmanagerapplet
-    gvfs
-    udisks2
     flatpak
     xdg-user-dirs
     keepassxc

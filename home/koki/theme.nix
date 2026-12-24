@@ -1,10 +1,16 @@
 # Catppuccin Mocha (Blue accent) desktop theme: GTK 3/4, Qt 5/6 (Kvantum),
-# icons and cursor. App colours (rofi, btop, ...) stay in dotfiles/ and use
-# the same flavor; terminals intentionally keep their black backgrounds.
-{ config, pkgs, ... }:
+# KDE apps, icons, cursor and Yazi. App colours (rofi, btop, ...) stay in
+# dotfiles/ and use the same flavor; terminals keep their black backgrounds.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   flavor = "mocha";
   accent = "blue";
+  kdeColorScheme = "Catppuccin${lib.toSentenceCase flavor}${lib.toSentenceCase accent}";
 in
 {
   fonts.fontconfig.enable = true;
@@ -18,6 +24,8 @@ in
     kvantum.enable = true;
     # Papirus-Dark with Catppuccin-coloured folders (sets gtk.iconTheme).
     gtk.icon.enable = true;
+    # Yazi theme.toml; programs/yazi.nix owns the rest of its config.
+    yazi.enable = true;
   };
 
   gtk = {
@@ -55,11 +63,39 @@ in
     hyprcursor.enable = true;
   };
 
-  # Kvantum for both platform theme and style; the qt module installs the
-  # Qt5 + Qt6 plugins and exports QT_QPA_PLATFORMTHEME / QT_STYLE_OVERRIDE.
+  # KDE apps (Dolphin) ignore the GTK palette and read KColorScheme +
+  # KIconLoader from kdeglobals instead. Install the Catppuccin colour scheme
+  # and make KDE use the dark Papirus icons and Kvantum widget style.
+  home.packages = [
+    (pkgs.catppuccin-kde.override {
+      flavour = [ flavor ];
+      accents = [ accent ];
+    })
+  ];
+
+  qt.kde.settings = {
+    kdeglobals = {
+      General.ColorScheme = kdeColorScheme;
+      Icons.Theme = config.gtk.iconTheme.name;
+      KDE.widgetStyle = "kvantum";
+    };
+    # Dolphin's KColorSchemeManager reads its own dolphinrc, not kdeglobals;
+    # without this it falls back to the automatic (Breeze) scheme.
+    dolphinrc.UiSettings.ColorScheme = kdeColorScheme;
+  };
+
+  # The KDE platform theme applies kdeglobals (palette, icons, widgetStyle)
+  # to Dolphin and every other Qt/KDE app; Kvantum still paints the widgets.
+  # Installing kio + plasma-integration is enough, without systemsettings.
   qt = {
     enable = true;
-    platformTheme.name = "kvantum";
+    platformTheme = {
+      name = "kde";
+      package = with pkgs.kdePackages; [
+        kio
+        plasma-integration
+      ];
+    };
     style.name = "kvantum";
   };
 

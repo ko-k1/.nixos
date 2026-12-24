@@ -14,7 +14,7 @@ direnv setup. NixOS is applied with one command: `./setup.sh` (see
   - `hosts/mobile/redmagic10pro/` current Nix-on-Droid device profile: `default.nix` + `environment.nix` (base CLI + AI CLIs opencode/claude-code/codex from `unstable`), `development.nix` (Git/Rust/Python/build tools), `security.nix` (DNS/HTTP/TLS/recon; no raw-socket tools), `services.nix` (openssh + `sshd-start`/`sshd-stop`/`sshd-status` with port probe and log); no `hardware-configuration.nix`
 - `modules/`           system modules, grouped by concern:
   - `system/` nix (settings+GC), boot, locale, networking, packages, security, users
-  - `desktop/` audio, fonts, portal (shared xdg base + `NIXOS_OZONE_WL`), ly, hyprland, niri
+  - `desktop/` audio, file-manager (Thunar fallback + GVfs/UDisks2/Tumbler; Dolphin default is a home package), fonts, portal (shared xdg base + `NIXOS_OZONE_WL`), ly, hyprland, niri
   - `development/` git, languages (nix-ld), tool (direnv)
   - `hardware/` amd (AMD GPUs only — not imported on h4ck1ng-h0st), nvidia (RTX 2080 Ti, `open=false`, `production` driver)
   - `services/` docker, podman, printing, ollama, sunshine, ssh
@@ -24,7 +24,7 @@ direnv setup. NixOS is applied with one command: `./setup.sh` (see
   - `mobile.nix` Nix-on-Droid Home Manager entrypoint: imports only terminal-safe modules (`git`, `shell`, `tmux`, `zsuggestion`, `programs/gnupg`, `programs/starship`) and sets `systemd.user.enable = false`; the LazyVim/Neovim module is desktop-only, and a plain Neovim comes from `hosts/mobile/redmagic10pro/environment.nix`; do not add GUI/desktop modules
   - `theme.nix` unified Catppuccin Mocha/Blue: GTK3/4, Qt5/6 via Kvantum (catppuccin/nix, `autoEnable = false`), Papirus folders, Bibata cursor, dconf dark pref; rofi/btop themes templated from `catppuccin.sources` (`@ctp-rofi@`, `@ctp-btop@`); `shell.nix` bash/zsh/fish/fzf (shared aliases in `home.shellAliases`); `zsuggestion.nix` user config (package in `pkgs/zsuggestion.nix`)
   - `hyprland.nix` / `niri.nix` / `waybar.nix` user-side compositor config (enablement is system-side via `myDesktop.*.enable`)
-  - `programs/` per-program modules (kitty, foot, alacritty, wezterm, starship, nvim); starship loads `dotfiles/starship/starship.toml` (Catppuccin Mocha)
+  - `programs/` per-program modules (kitty, foot, alacritty, wezterm, starship, yazi, nvim); starship loads `dotfiles/starship/starship.toml` (Catppuccin Mocha)
   - `programs/nvim/` LazyVim via lazyvim-nix (`programs.lazyvim`; Mason disabled, LSP servers/formatters in `extraPackages`)
   - `apps.nix` wires misc app configs from `dotfiles/` (cava, ghostty, fastfetch, rofi, btop, nwg-dock, opencode, kilo, gh, zed, vscode, fcitx5, easyeffects, mimeapps)
   - `mutable.nix` `koki.mutableFiles` option: writable copies for configs apps rewrite (re-copied only when the repo source changes; overwritten local edits kept as `*.hm-prev`)
