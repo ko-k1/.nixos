@@ -7,13 +7,17 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "zsuggestion";
-  version = "unstable-2026-11-27";
+  version = "unstable-2026-12-24";
   src = fetchFromGitHub {
     owner = "ko-k1";
     repo = "zsuggestion";
-    rev = "3bf2f679cc17d00b45eedbfbe3e46ca814873504";
-    sha256 = "sha256-56K407rWFhIEsfEEE4SG+eLOu9vR5TBpOz7C3L+92P8=";
+    rev = "46aa67619b2cc5bc2e6f95f1f9a3227fc93041d1";
+    sha256 = "sha256-C3E4Crz8doZxBmH3hFMsY26xDI+FzEXzcb5xHeCvmoY=";
   };
-  cargoHash = "sha256-iyQ5YvtL/GmjC7+raPdjd+6BK5CN97Rx7VCAnoU/6WI=";
+  cargoHash = "sha256-q21zNkkwJa2JnwxnVr8KmpBIcC/DNpnboZGSwv7moJ4=";
+  # Nixpkgs 27.05's cargo hook force-selects system libraries (e.g.
+  # LIBSQLITE3_SYS_USE_PKG_CONFIG=1). Let rusqlite's Cargo `bundled` feature
+  # build its own SQLite instead, matching the crate's Cargo.toml.
+  dontCargoUseSystemLibs = true;
   doCheck = false;
 }
