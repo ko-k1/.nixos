@@ -5,7 +5,6 @@ final: prev:
 let
   compose = prev.lib.composeManyExtensions [
     (import ./ly.nix)
-    (import ./waybar.nix)
     (import ./bibata.nix)
     (final: prev: {
       my-package = final.callPackage ../pkgs/my-package { };

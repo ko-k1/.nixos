@@ -33,4 +33,7 @@
   home.homeDirectory = "/home/koki";
 
   home.stateVersion = "26.05";
+  # Track nixpkgs-unstable and Home Manager master independently; the
+  # release-number mismatch warning is expected during branch transitions.
+  home.enableNixpkgsReleaseCheck = false;
 }

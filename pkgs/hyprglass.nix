@@ -8,20 +8,23 @@
 
 mkHyprlandPlugin (finalAttrs: {
   pluginName = "hyprglass";
-  version = "0.9.1";
+  version = "1.3.0";
 
   # Build against the running Hyprland to avoid ABI mismatch.
   hyprland = hyprland;
 
-  # v0.9.x generates the hyprglass-item-v1 protocol at build time.
+  # v1.x generates the hyprglass-item-v1 protocol and embeds the helper
+  # library in hyprglass.so at build time.
   nativeBuildInputs = [ wayland-scanner ];
 
   src = fetchFromGitHub {
     owner = "hyprnux";
     repo = "hyprglass";
-    rev = "99f30ca394bd0058ee79bf1c272c320f223e4540"; # v0.9.1, Hyprland 0.56.2
-    hash = "sha256-V8w1SLd9u2wfMh0kvFkHbhV9I5wDQey0S2SyfvGo2LM=";
+    rev = "11c0dd6a3f8ce7ecfb22471a67931244b24ce367"; # v1.3.0, Hyprland 0.57.2
+    hash = "sha256-io8Tm/A4i+tY7ayospLF2LNRbu+k1BP/E/YE76xaXEs=";
   };
+
+  env.HYPRGLASS_VERSION = finalAttrs.version;
 
   # Makefile project (no cmake); pkg-config is auto-added by mkHyprlandPlugin.
   # No 'make install' target upstream, so install the .so manually to the

@@ -118,7 +118,7 @@
     # which aren't global, so a global copy can't load any workspace.
     pyright
     typescript-language-server
-    nvtopPackages.full
+    nvtop
     p7zip
     gh
     openssl
@@ -149,7 +149,7 @@
     xdg-user-dirs
     keepassxc
     evince
-    libreoffice-fresh
+    libreoffice
 
     # GTK/Qt runtimes and desktop integration.
     gtk3

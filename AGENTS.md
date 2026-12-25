@@ -30,12 +30,12 @@ direnv setup. NixOS is applied with one command: `./setup.sh` (see
   - `mutable.nix` `koki.mutableFiles` option: writable copies for configs apps rewrite (re-copied only when the repo source changes; overwritten local edits kept as `*.hm-prev`)
   - `dotfiles/` hand-written app configs (incl. `hypr/`, `niri/`, `waybar/`, `starship/`) managed verbatim via `xdg.configFile` or `koki.mutableFiles`; edit here, not in `~/.config`. Store paths are templated (`@btop@`, `@rofi@`), never hard-coded
 - `lib/`               flake helpers: `mkSystem`, `mkHome`, `mkNixOnDroid`, `mkPkgsWithOverlays`/`mkPkgs` (single `nixpkgsConfig` incl. `allowUnfree` + insecure allowlist; wires overlays, claude-desktop/helium-browser modules, `unstable`, `backupFileExtension`; `mkNixOnDroid` applies `nix-on-droid.overlays.default` and the terminal-only `mobile.nix` entrypoint)
-- `overlays/`          one file per concern (`ly`, `waybar`, `bibata`) composed in `default.nix` + local packages
+- `overlays/`          one file per concern (`ly`, `bibata`) composed in `default.nix` + local packages
 - `pkgs/`              custom packages (callPackage-able)
   - `pkgs/my-package/` custom package definition (`default.nix`)
   - `pkgs/scripts.nix`  custom rebuild helpers (as `pkgs.myScripts.*`): NixOS `nix-rebuild`/`nix-check` and Nix-on-Droid `nix-rebuild-mobile`/`nix-check-mobile`; `nix-rebuild` owns the repo path (`nxrb` alias calls it)
   - `pkgs/hyprglass.nix`, `pkgs/zsuggestion.nix` pinned third-party builds
-- `patches/`           upstream fix patches: ly bigclock color + waybar lua dispatch (via overlays), optional nvidia kernel patch (applied in `modules/hardware/nvidia.nix` to the `production` driver; empty = no-op)
+- `patches/`           upstream fix patches: ly bigclock color (via overlay), optional nvidia kernel patch (applied in `modules/hardware/nvidia.nix` to the `production` driver; empty = no-op)
 - `devshells/`         per-language dev shells
   - `devshells/common.nix` shared devshell template (base tools + `packages` param)
   - `devshells/all.nix` integrated shell merging every language shell via `inputsFrom` (`nix develop .#all`)
